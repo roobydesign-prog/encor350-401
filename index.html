@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -907,8 +906,43 @@ CLI.push.apply(CLI,[
 ["Model-driven telemetry (IOS XE)","telemetry ietf subscription 101\n encoding encode-kvgpb\n filter xpath /interfaces-ios-xe-oper:interfaces/interface/statistics\n stream yang-push\n update-policy periodic 1000\n receiver ip address 10.0.0.50 57500 protocol grpc-tcp\nshow telemetry ietf subscription all"]
 ]);
 
+/* ===== Plan de pratique: 28 jours ===== */
+var PRAC=[
+["ospf","Voisins OSPF bloqués","Lab Multiarea OSPFv2, config qui marche sauvegardée.",["Hello et dead différents sur un lien","Area ID différent d’un côté","MTU 1400 d’un côté (ExStart)"],"show ip ospf neighbor\nshow ip ospf interface\ndebug ip ospf adj","Tu nommes l’état du voisin et la cause en moins de 3 minutes par panne."],
+["ospf","Authentification OSPF","Même lab, authentification MD5 sur tous les liens.",["Clé MD5 différente","Key ID différent","Type d’authentification configuré d’un seul côté"],"show ip ospf interface\ndebug ip ospf adj","Tu distingues un voisin qui ne monte pas d’un voisin qui reste en Init."],
+["ospf","Zones, LSA et liens virtuels","Lab avec une zone stub, une NSSA et une zone sans lien direct vers l’area 0.",["Drapeau stub différent entre deux routeurs","Virtual link oublié sur un ABR","Summarization qui masque un préfixe"],"show ip ospf database\nshow ip route ospf\nshow ip ospf virtual-links\nshow ip ospf border-routers","Tu prédis quelles LSA existent dans chaque zone avant de taper la commande."],
+["ospf","Types de réseau et OSPFv3","Lab OSPFv3 IPv6 ou OSPFv3 address family.",["Broadcast d’un côté, point-to-point de l’autre","NBMA sans commande neighbor","Router ID absent ou dupliqué, ipv6 unicast-routing manquant"],"show ip ospf interface\nshow ospfv3 neighbor\nshow ospfv3 interface","Tu expliques pourquoi une adjacence peut monter et quand même donner de mauvaises routes."],
+["eigrp","Voisins EIGRP","Lab EIGRP classique et nommé.",["Numéro d’AS différent","Valeurs K différentes","Passive-interface sur le mauvais lien, wildcard erronée dans network"],"show ip eigrp neighbors\nshow ip eigrp interfaces\nshow ip protocols","Tu trouves la cause d’un voisin absent en lisant seulement show ip protocols."],
+["eigrp","DUAL, variance et stub","Lab EIGRP avec deux chemins vers un même réseau.",["Variance sans feasible successor","Bande passante ou délai modifié sur une interface","Routeur de bordure sans eigrp stub, résumé manuel manquant"],"show ip eigrp topology all-links\nshow ip route\nshow ip eigrp neighbors detail","Tu calcules à la main la feasible distance et la feasibility condition."],
+["ospf","Révision OSPF et EIGRP","Refais sans notes les jours 1 et 5 avec de nouvelles pannes.",["Demande à un ami ou injecte les pannes puis attends une heure","Mélange deux pannes sur le même lien"],"Toutes les commandes des jours 1 à 6","Quiz OSPF et EIGRP à plus de 80%. Note chaque erreur dans ton journal."],
+["bgp","Voisinage BGP","Lab eBGP et iBGP avec loopbacks.",["Remote-as faux","Update-source oublié","ebgp-multihop manquant, mot de passe MD5 différent"],"show ip bgp summary\nshow ip bgp neighbors\ndebug ip bgp events","Tu lis l’état Idle, Active ou Established et tu sais quoi vérifier."],
+["bgp","Next hop, iBGP et route reflector","Lab iBGP avec un route reflector.",["Next-hop-self manquant sur le bord","Route-reflector-client oublié","Next hop non joignable dans l’IGP"],"show ip bgp\nshow ip bgp <préfixe>\nshow ip route <next-hop>","Tu expliques pourquoi une route BGP est reçue mais pas installée."],
+["bgp","Sélection du meilleur chemin","Lab avec deux sorties internet.",["Local preference et weight inversés","MED comparé entre AS différents","AS-path prepend dans le mauvais sens"],"show ip bgp <préfixe>\nshow ip bgp neighbors <ip> advertised-routes","Tu récites l’ordre de sélection et tu l’appliques à une sortie réelle."],
+["bgp","Filtrage et politiques BGP","Lab avec prefix-list et route-map sur un voisin.",["Prefix-list ge ou le mal écrit","Route-map avec deny implicite","Filtre inbound au lieu d’outbound, soft reset oublié"],"show route-map\nshow ip prefix-list detail\nclear ip bgp * soft in","Tu lis une route-map et tu dis ce qu’elle laisse passer, sans la tester."],
+["pol","Redistribution","Lab OSPF et EIGRP avec redistribution mutuelle sur deux routeurs.",["Seed metric absent côté EIGRP","Mot-clé subnets absent côté OSPF","Pas de route tag, boucle de redistribution"],"show ip route\nshow ip protocols\nshow ip ospf database external","Tu empêches une boucle avec des tags et tu expliques E1 contre E2."],
+["pol","Route-maps, prefix-lists et PBR","Lab PBR (kit) et filtre avec distribute-list.",["Séquences dans le mauvais ordre","PBR appliquée sur la mauvaise interface","ACL qui ne matche rien, local PBR oublié"],"show route-map\nshow ip policy\ndebug ip policy","Tu prouves avec les compteurs quelle règle du route-map est utilisée."],
+["pol","Révision BGP et route policy","Refais sans notes les jours 8, 12 et 13.",["Injecte des pannes combinées"],"Toutes les commandes des jours 8 à 13","Quiz BGP et route policy à plus de 80%. Ajoute les erreurs au journal."],
+["vpn","GRE et IPsec site à site","Lab IPsec avec crypto map.",["Transform set différent","Clé pré-partagée différente","ACL crypto non miroir, adresse du peer fausse"],"show crypto isakmp sa\nshow crypto ipsec sa\ndebug crypto isakmp","Tu sais dire si c’est la phase 1 ou la phase 2 qui échoue."],
+["vpn","DMVPN phase 1","Lab DMVPN du kit, hub et deux spokes.",["NHRP network-id différent","Adresse NBMA fausse","Multicast map manquant, tunnel mode incorrect"],"show dmvpn\nshow ip nhrp\nshow ip eigrp neighbors","Tu lis show dmvpn et tu identifies un spoke non enregistré."],
+["vpn","DMVPN phase 3","Même lab, passage en phase 3.",["ip nhrp redirect absent sur le hub","ip nhrp shortcut absent sur un spoke","MTU et adjust-mss oubliés"],"show dmvpn detail\nshow ip nhrp shortcut\nshow ip route","Tu obtiens un tunnel spoke à spoke et tu expliques les étapes."],
+["vpn","DMVPN sécurisé","Lab DMVPN avec IPsec profile.",["Tunnel protection sans profile","Transform set différent entre hub et spoke","Clé ou keyring différent"],"show crypto ipsec sa\nshow dmvpn\nshow crypto isakmp sa","Tu fais la différence entre un problème NHRP et un problème IPsec."],
+["vpn","VRF-Lite","Lab VRF-Lite avec OSPFv3 par VRF.",["Interface pas dans le VRF","IGP lancé hors VRF","Ping oublié avec le mot-clé vrf, route leaking inattendu"],"show ip vrf\nshow ip route vrf <nom>\nping vrf <nom> <ip>","Tu prouves que deux VRF ne se voient pas et pourquoi."],
+["vpn","MPLS L3 VPN (à monter dans CML)","Le kit n’a pas de lab MPLS : monte PE-P-PE avec deux clients dans CML.",["Route target différent entre PE","send-community extended oublié","Loopback LDP non joignable, vrf forwarding manquant"],"show mpls ldp neighbor\nshow bgp vpnv4 unicast all\nshow mpls forwarding-table vrf <nom>","Tu expliques le rôle de l’étiquette de transport et de l’étiquette VPN."],
+["vpn","BFD et révision VPN","Ajoute BFD à OSPF, EIGRP et BGP sur un lab existant.",["Intervalle ou multiplicateur différents","BFD sur un seul côté","UDP 3784 bloqué par une ACL"],"show bfd neighbors detail\nshow ip ospf interface","Quiz VPN à plus de 80%. Tu sais dire quel protocole est client de BFD."],
+["sec","ACL IPv4 et IPv6","Lab ACL du kit (dépannage).",["Ordre des entrées","Mauvais sens in ou out","Wildcard fausse, time-range inactif, ACL IPv6 sans permit ICMPv6 nécessaire"],"show access-lists\nshow ip interface\nshow time-range","Tu prouves avec les compteurs quelle ligne bloque le trafic."],
+["sec","uRPF, CoPP et IPv6 First Hop Security","Lab uRPF du kit, puis ajoute CoPP et RA Guard.",["uRPF strict avec routage asymétrique","Classe CoPP trop stricte pour SSH ou OSPF","RA Guard avec mauvais device-role"],"show ip interface\nshow policy-map control-plane\nshow ipv6 snooping features","Tu expliques pourquoi un paquet est refusé par uRPF."],
+["sec","AAA TACACS+ et RADIUS","Lab AAA du kit.",["Serveur injoignable sans repli local","Clé partagée différente","Liste de méthodes non appliquée à la ligne"],"show aaa servers\ntest aaa group tacacs+ user pass new-code\ndebug aaa authentication","Tu gardes toujours un accès local avant de tester."],
+["svc","DHCPv4 et DHCPv6","Lab DHCP du kit.",["ip helper-address manquant","Pool qui ne correspond pas au giaddr","Option 82 non approuvée, drapeaux M et O faux en DHCPv6"],"show ip dhcp binding\nshow ip dhcp pool\ndebug ip dhcp server packet","Tu décris les quatre messages DORA et ce qui change avec un relais."],
+["svc","Logging, SNMP, NetFlow et IP SLA","Lab logging et NetFlow du kit, plus un IP SLA avec route suivie.",["Communauté SNMP ou ACL fausse","Hôte de traps incorrect","Monitor NetFlow non appliqué, ip sla schedule oublié"],"show snmp host\nshow flow monitor <nom> cache\nshow ip sla statistics\nshow track","Tu fais retirer une route par défaut quand le sondage échoue."],
+["","Examen blanc complet n°1","55 questions, 90 minutes, onglet Quiz.",["Aucune règle de pause, fais-le comme à l’examen"],"Onglet Quiz, examen blanc complet","Lis le résultat par domaine. Le domaine le plus faible devient ton sujet du lendemain."],
+["","Examen blanc complet n°2 et reprise","Un deuxième examen blanc, puis refais sans notes les trois labs des domaines faibles.",["Repars de zéro sur les labs, sans PDF"],"Onglet Quiz, examen blanc complet","Deux examens de suite à 75% ou plus, et les labs refaits sans aide : alors seulement, réserve l’examen."]
+];
+function pracStats(){var n=0;PRAC.forEach(function(p,i){if(S.prac&&S.prac[i])n++});return[n,PRAC.length]}
+function pracHtml(){var st=pracStats(),h='<div class="box"><h3>Plan de pratique : 28 jours</h3><p>Une séance par jour, environ 1 h. Méthode : monte le lab qui marche et sauvegarde-le (15 min). Injecte les pannes listées. Dépanne avec un chrono de 20 minutes par panne, avec uniquement des show et des debug. Note dans ton journal la commande qui t’a donné la réponse.</p><p class="meta">'+st[0]+' séances sur '+st[1]+' terminées.</p></div>';
+PRAC.forEach(function(p,i){h+='<div class="lab"><input type="checkbox" data-p="'+i+'" id="p'+i+'"'+(S.prac&&S.prac[i]?" checked":"")+' aria-label="Séance terminée"><div><h3><label for="p'+i+'">Jour '+(i+1)+' : '+esc(p[1])+'</label></h3>'+(p[0]?'<span class="tag">'+DOM[p[0]]+'</span>':'<span class="tag">Examen blanc</span>')+'<p class="meta">Base : '+esc(p[2])+'</p><p><b>Pannes à injecter :</b></p><ul>'+p[3].map(function(f){return"<li>"+esc(f)+"</li>"}).join("")+'</ul><p><b>Vérifier avec :</b></p><pre style="white-space:pre-wrap;margin:4px 0;font-size:.85em">'+esc(p[4])+'</pre><p><b>Réussi quand :</b> '+esc(p[5])+'</p></div></div>'});return h}
+
 var TABS=["Accueil","Plan","Labs","Cartes","Quiz","Dépannage","CLI"],tab=0,labF="all",quizBuilt=null;
-var KEY="enarsi_platform_v1",S={labs:{},cards:{},q:{},exam:"",mocks:[]};
+var KEY="enarsi_platform_v1",S={labs:{},cards:{},q:{},exam:"",mocks:[],prac:{}};
 try{var raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -933,7 +967,7 @@ h+='<h2>Prêt à réserver l’examen ?</h2><div class="box">'+ck(pct(ls[0],ls[1
 h+='<div class="row"><span class="meta">Les données restent dans ce navigateur.</span><button class="btn alt" id="rz">Remettre à zéro</button></div>';
 return h}
 function plan(){var h="";PLAN.forEach(function(p,i){var l=p[1]?labStats(p[1]):[0,0];h+='<div class="box"><span class="tag">'+p[0]+'</span><h3>'+p[2]+'</h3><p>'+esc(p[3])+'</p><p style="margin-top:6px"><b>Objectif :</b> '+esc(p[4])+'</p>'+(p[1]?'<div class="row"><span class="meta">Labs : '+l[0]+'/'+l[1]+'</span><span><button class="btn alt" data-lab="'+p[1]+'">Ouvrir les labs</button> <button class="btn alt" data-quiz="'+p[1]+'">S’entraîner</button></span></div>':'<div class="row"><span></span><button class="btn alt" data-quiz="mock">Lancer un examen blanc</button></div>')+'</div>'});
-h+='<div class="box"><h3>Règle pour l’examen</h3><p>Fais chaque lab de dépannage deux fois : une fois avec le PDF, une fois sans. L’examen teste surtout ta capacité à diagnostiquer, pas à recopier une configuration.</p></div>';return h}
+h+=pracHtml();h+='<div class="box"><h3>Règle pour l’examen</h3><p>Fais chaque lab de dépannage deux fois : une fois avec le PDF, une fois sans. L’examen teste surtout ta capacité à diagnostiquer, pas à recopier une configuration.</p></div>';return h}
 function labs(){var h='<div class="chips" role="group">',all=[["all","Tous"],["todo","À faire"]].concat(DK.map(function(k){return[k,DOM[k]]}));
 all.forEach(function(c){h+='<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(labF==c[0])+'">'+c[1]+'</button>'});h+='</div>';
 var ls=labStats();h+='<p class="meta">'+ls[0]+' sur '+ls[1]+' labs terminés. Les liens ouvrent tes fichiers dans Google Drive.</p>';
@@ -972,12 +1006,12 @@ function cli(){var h='<p class="meta">Modèles à retaper de mémoire en lab. Ad
 function draw(){var v=$("view"),f=[home,plan,labs,cards,quiz,fix,cli];v.innerHTML=f[tab]();wire()}
 function wire(){
 if($("ex"))$("ex").onchange=function(){S.exam=this.value;save();draw()};
-if($("rz"))$("rz").onclick=function(){if(confirm("Effacer toute ta progression ?")){S={labs:{},cards:{},q:{},exam:"",mocks:[]};save();draw()}};
+if($("rz"))$("rz").onclick=function(){if(confirm("Effacer toute ta progression ?")){S={labs:{},cards:{},q:{},exam:"",mocks:[],prac:{}};save();draw()}};
 document.querySelectorAll("[data-lab]").forEach(function(b){b.onclick=function(){labF=b.getAttribute("data-lab");go(2)}});
 document.querySelectorAll("[data-quiz]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-quiz");if(k=="mock")startQuiz(function(){return true},"Examen blanc court",25);else startQuiz(function(q){return q[0]==k},DOM[k],false)}});
 document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){labF=b.getAttribute("data-f");draw()}});
 document.querySelectorAll("[data-l]").forEach(function(b){b.onchange=function(){var i=b.getAttribute("data-l");if(b.checked)S.labs[i]=1;else delete S.labs[i];save();draw()}});
-if($("cr"))$("cr").onclick=function(){C.rev=!C.rev;C.i=0;C.flip=false;draw()};
+document.querySelectorAll("[data-p]").forEach(function(b){b.onchange=function(){var i=b.getAttribute("data-p");if(!S.prac)S.prac={};if(b.checked)S.prac[i]=1;else delete S.prac[i];save();draw()}});if($("cr"))$("cr").onclick=function(){C.rev=!C.rev;C.i=0;C.flip=false;draw()};
 if($("cd"))$("cd").onclick=function(){C.flip=!C.flip;draw()};
 if($("nx"))$("nx").onclick=function(){C.i=(C.i+1)%C.n;C.flip=false;draw()};
 if($("pv"))$("pv").onclick=function(){C.i=(C.i+C.n-1)%C.n;C.flip=false;draw()};
@@ -995,5 +1029,3 @@ nav();draw();
 </script>
 </body>
 </html>
-
-</body></html>
